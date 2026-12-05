@@ -177,12 +177,12 @@
           "bearer": [
             {
               "key": "token",
-              "value": "",
+              "value": "{{json_web_token_1d79}}",
               "type": "string"
             }
           ]
         },
-        "method": "PUT",
+        "method": "PATCH",
         "header": [],
         "body": {
           "mode": "raw",
@@ -206,6 +206,12 @@
         }
       },
       "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_1d79",
+      "secret": true
     }
   ]
 }

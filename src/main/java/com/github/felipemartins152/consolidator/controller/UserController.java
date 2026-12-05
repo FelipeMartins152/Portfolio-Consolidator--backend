@@ -4,15 +4,17 @@ import com.github.felipemartins152.consolidator.controller.request.user.ChangePa
 import com.github.felipemartins152.consolidator.controller.request.user.EditProfileUserRequest;
 import com.github.felipemartins152.consolidator.controller.request.user.SignUpUserRequest;
 import com.github.felipemartins152.consolidator.controller.response.user.SignUpUserResponse;
+import com.github.felipemartins152.consolidator.controller.response.user.UserResponse;
 import com.github.felipemartins152.consolidator.security.domain.UserSecurity;
-import com.github.felipemartins152.consolidator.service.user.ChangePasswordUserService;
-import com.github.felipemartins152.consolidator.service.user.DeleteUserService;
-import com.github.felipemartins152.consolidator.service.user.EditProfileUserService;
-import com.github.felipemartins152.consolidator.service.user.SignUpUserService;
+import com.github.felipemartins152.consolidator.service.user.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import javax.crypto.spec.OAEPParameterSpec;
+
+import java.util.Optional;
 
 import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.OK;
@@ -20,6 +22,7 @@ import static org.springframework.http.HttpStatus.OK;
 @RestController
 @RequestMapping("/user")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:5173")
 public class UserController {
 
     private final SignUpUserService signUpUserService;
@@ -30,10 +33,18 @@ public class UserController {
 
     private final DeleteUserService deleteUserService;
 
+    private final UserProfileService userProfileService;
+
     @PostMapping
     @ResponseStatus(CREATED)
     public SignUpUserResponse signUpUser (@Valid @RequestBody SignUpUserRequest signUpUserRequest){
         return signUpUserService.signUpUser(signUpUserRequest);
+    }
+
+    @GetMapping
+    @ResponseStatus(OK)
+    public UserResponse userData(@AuthenticationPrincipal UserSecurity user){
+        return userProfileService.userProfileData(user.getId());
     }
 
     @PutMapping("/edit-profile")
@@ -43,9 +54,9 @@ public class UserController {
         editProfileUserService.editProfileUser(user.getId(), request);
     }
 
-    @PutMapping("/change-password")
+    @PatchMapping("/change-password")
     @ResponseStatus(OK)
-    public void chandePassword(@AuthenticationPrincipal UserSecurity user,
+    public void changePassword(@AuthenticationPrincipal UserSecurity user,
                                @Valid @RequestBody ChangePasswordRequest request){
         changePasswordUserService.changePasswordUser(user.getId(), request);
     }
